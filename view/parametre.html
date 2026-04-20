@@ -1,0 +1,44 @@
+<?php
+	$menu='<ul>';
+	$menu.='<li>tableau de bord</li>';
+	$menu.='<li><a href="index.php?controller=car">voiture</a></li>';
+	$menu.='<li id="current">parametre</li>';
+	$menu.='<li><a href="index.php?controller=signup">deconnexion</a></li>';
+	$menu.='</ul>';
+	ob_start();
+?>
+<h2>Parametres</h2>
+<form action="index.php?controller=parametre" method="POST">
+	<input type="hidden" name="id" value="<?=$id ?>" /><br />
+	<input type="text" name="libelle" value="<?=$libelle ?>" placeholder="libelle" required /> 
+	<select name="parametre">
+		<option value="" selected disabled>-- parametre --</option>
+		<option>marque</option>
+		<option>carburation</option>
+		<option>moteur</option>
+	</select><br />
+	<input type="submit" name="btn" value="ajouter" />
+        <input type="submit" value="Modifier" />
+</form>
+<?php
+	for($i=0; $i<sizeof($pam); $i++){
+		$req=$db->query('SELECT * FROM '.$pam[$i].'');
+		echo '<h2>'.$pam[$i].'</h2>';
+		echo '<table border="1" width="1000" cellpadding="10">';
+		if($req->rowCount()!=0){
+			echo '<tr><th colspan="2">&nbsp;</th><th>libelle</th></tr>';
+			while($dt=$req->fetch()){
+				echo '<tr>';
+				echo '<td width="50">modifier</td>';
+				echo '<td width="50"><a href="index.php.php?contoller=parametre&task=supp&table='.$pam[$i].'&id='.$dt[$pam[$i].'_id'].'">supprimer</a></td>';
+				echo '<td>'.$dt[$pam[$i].'_lib'].'</td>';
+				echo '</tr>';
+			}
+		}else{
+			echo '<tr><td height="50" align="center">'.$pam[$i].' manquant(e)s</td></tr>';
+		}
+		echo '</table>';
+	}
+	$content=ob_get_clean();
+	require 'template.html';
+?>

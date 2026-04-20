@@ -1,0 +1,71 @@
+<?php
+	$menu='<ul>';
+	$menu.='<li>tableau de bord</li>';
+	$menu.='<li id="current">voiture</li>';
+	$menu.='<li><a href="index.php?controller=parametre">parametre</a></li>';
+	$menu.='<li><a href="index.php?controller=signup">deconnexion</a></li>';
+	$menu.='</ul>';
+	ob_start();
+?>
+<h2>voiture</h2>
+<form action="index.php?controller=car" method="POST">
+	<input type="text" name="chassis" value="" placeholder="Chassis" required /><br />
+	<select name="marque" id="text">
+		<?php
+			echo '<option value="" selected disabled>-- marque --</option>';
+			while($marq = $rq1->fetch()){
+				echo '<option value="'.$marq['marque_id'].'">'.$marq['marque_lib'].'</option>';
+			}
+		?>
+	</select><br />
+	<select name="annee" id="">
+		<?php
+			$annee=date('Y');
+			echo '<option value="" selected disabled>-- annee --</option>';
+			for($i=$annee ; $i>($annee-11);$i--){
+				echo '<option value="'.$i.'">'.$i.'</option>';
+			}
+		?>
+	</select>
+	<select name="moteur" id="">
+		<?php
+			echo '<option value="" selected disabled>-- moteur --</option>';
+			while($marq = $rq2->fetch()){
+				echo '<option value="'.$marq['moteur_id'].'">'.$marq['moteur_lib'].'</option>';
+			}
+		?>
+	</select><br />
+	<select name="carbur" id="">
+		<?php
+			echo '<option value="" selected disabled>-- carburation --</option>';
+			while($marq = $rq3->fetch()){
+				echo '<option value="'.$marq['carburation_id'].'">'.$marq['carburation_lib'].'</option>';
+			}
+		?>
+	</select>
+	<select name="clim" id="">
+		<option value="" selected disabled>-- climatisation --</option>
+		<option value="1">OUI</option>	
+		<option value="0">NON</option>
+	</select><br />
+
+	<input type="submit" name="btn" value="Ajouter" />
+	<input type="submit" name="btn" value="Modifier" />
+</form>
+<h2>liste des voitures</h2>
+<?php
+	echo '<table border="0" cellspacing="1" cellpadding="10" width="1000" bgcolor="#ACACAC">';
+	$bg='#DDDDDD';
+	echo '<tr><th bgcolor="'.$bg.'" colspan="2">&nbsp;</th><th bgcolor="'.$bg.'">N° Chassis</th><th bgcolor="'.$bg.'">Climatisation</th><th bgcolor="'.$bg.'">Annee</th><th bgcolor="'.$bg.'">Moteur</th><th bgcolor="'.$bg.'">Carburation</th><th bgcolor="'.$bg.'">Marque</th><th bgcolor="'.$bg.'">Etat</th></tr>';
+	$bg='#FFFFFF';
+	while($dt=$req->fetch()){ 
+            	$data = $dt['car_chassis'].';'.$dt['car_climatisation'].';'.$dt['car_annee'].';'.$dt['moteur_id'].';'.$dt['moteur_lib'].';'.$dt['carburation_id'].';'.$dt['carburation_lib'].';'.$dt['marque_id'].';'.$dt['marque_lib'].';'.$dt['car_etat'];
+		echo '<tr><td bgcolor="'.$bg.'"><a href="index.php?contoller=car&task=modif&data='.$data.'">modifier</a></td>';
+		echo '<td bgcolor="'.$bg.'"><a href="index.php?contoller=car&task=supp&car_chassis='.$dt['car_chassis'].'">supprimer</a></td>';
+		echo '<td bgcolor="'.$bg.'">'.$dt['car_chassis'].'</td>','<td bgcolor="'.$bg.'">'.$dt['car_climatisation'].'</td>','<td bgcolor="'.$bg.'">'.$dt['car_annee'].'</td>','<td bgcolor="'.$bg.'">'.$dt['moteur_lib'].'</td>','<td bgcolor="'.$bg.'">'.$dt['carburation_lib'].'</td>','<td bgcolor="'.$bg.'">'.$dt['marque_lib'].'</td>','<td bgcolor="'.$bg.'">'.$dt['car_etat'].'</td></tr>';
+		$bg=($bg!='#FFFFFF')? '#FFFFFF' : '#EFEFEF';
+	}
+	echo '</table>';
+	$content=ob_get_clean();
+	require 'template.html';
+?>
